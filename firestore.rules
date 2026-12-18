@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Each email has its own document and its own reps list.
+    // The users list itself cannot be read, so data is reachable
+    // only by someone who knows the exact email.
+    match /users/{email} {
+      allow get, write: if email.matches('^[^@/]+@[^@/]+$');
+
+      match /reps/{repId} {
+        allow read, write: if email.matches('^[^@/]+@[^@/]+$');
+      }
+    }
+  }
+}
